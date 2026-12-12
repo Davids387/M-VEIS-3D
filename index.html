@@ -919,6 +919,15 @@ veil.onclick=closeSheets;document.addEventListener('keydown',e=>{if(e.key==='Esc
 $('#tPec').onclick=()=>{buildPieces();openSheet('#shPec')};
 $('#tMais').onclick=()=>openSheet('#shMais');
 $('#zin').onclick=()=>zoomBy(1.3);$('#zout').onclick=()=>zoomBy(1/1.3);$('#fit').onclick=()=>setView(S.view);
+/* arquivo recebido de outro app (WhatsApp, Drive…): o APK guarda o arquivo e chama v3dOpenShared(nome);
+   o conteúdo vem do endereço local /incoming/ servido pelo próprio APK */
+let APPREADY=false;
+window.v3dOpenShared=async name=>{if(!APPREADY||!name)return;window.__v3dShared=null;
+  const onb=document.getElementById('onb');if(onb&&!onb.hidden&&!onb.classList.contains('off'))document.getElementById('onbGo')?.click();
+  toast('Abrindo '+name+'…',2400,'info');
+  try{const r=await fetch('https://appassets.androidplatform.net/incoming/'+encodeURIComponent(name),{cache:'no-store'});if(!r.ok)throw new Error(r.status);
+    const b=await r.blob();if(b.size<16)throw new Error('vazio');await openFile(new File([b],name))}
+  catch(e){console.error(e);toast('Não consegui abrir o arquivo recebido',3000,'err')}};
 async function openFile(f){if(!f)return;closeSheets();
   const P={nome:f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' '),cliente:'Aberto do aparelho',arquivo:f.name,buf:await f.arrayBuffer()};
   if(await enter(P)){PROJ.unshift(P);P.thumb=snapThumb();P.live=g1.clone(true);P.dims=M.size.clone();P.pieces=meshes.length;renderCar(0);toast(`${f.name} aberto · unidade ${UNNOME[meta.used]}`,2800,'ok')}}
@@ -1106,6 +1115,7 @@ async function enter(P){
   if(!loaded.length)PROJ.forEach(P=>{const o=P.make();o.updateMatrixWorld(true);P.dims=new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3());let n=0;o.traverse(x=>{if(x.isMesh)n++});P.pieces=n;P.mat='MDF Freijó';disposeTree(o)});
   loadDemo(true);CUR=loaded.length?null:PROJ[0];
   renderCar(0);$('#load').remove();
+  APPREADY=true;if(window.__v3dShared)v3dOpenShared(window.__v3dShared);
   for(let i=0;i<PROJ.length;i++){const P=PROJ[i];await new Promise(res=>setTimeout(res,30));
     try{if(P.make){const o=P.make();P.thumb=thumbOf(o,false);disposeTree(o)}
       else{const ext=P.arquivo.split('.').pop().toLowerCase(),rr=await readAny(P.buf.slice(0),ext,P.nome);P.thumb=thumbOf(rr.obj,P.cfg?.zUp??!!rr.zUp);P.live=rr.obj}
