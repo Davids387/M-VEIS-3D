@@ -144,12 +144,48 @@ jobs:
                   <activity
                       android:name=".MainActivity"
                       android:exported="true"
+                      android:launchMode="singleTask"
                       android:screenOrientation="portrait"
                       android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode"
                       android:windowSoftInputMode="adjustResize">
                       <intent-filter>
                           <action android:name="android.intent.action.MAIN" />
                           <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                      <!-- tocar num arquivo .skp (ou outro 3D) no WhatsApp, Drive ou Arquivos e escolher "Visual 3D" -->
+                      <intent-filter>
+                          <action android:name="android.intent.action.VIEW" />
+                          <category android:name="android.intent.category.DEFAULT" />
+                          <data android:scheme="content" />
+                          <data android:mimeType="application/vnd.sketchup.skp" />
+                          <data android:mimeType="application/octet-stream" />
+                          <data android:mimeType="model/gltf-binary" />
+                          <data android:mimeType="model/gltf+json" />
+                          <data android:mimeType="model/obj" />
+                          <data android:mimeType="model/stl" />
+                          <data android:mimeType="application/sla" />
+                          <data android:mimeType="model/vnd.collada+xml" />
+                          <data android:mimeType="application/vnd.google-earth.kmz" />
+                          <data android:mimeType="model/3mf" />
+                          <data android:mimeType="application/zip" />
+                          <data android:mimeType="application/x-zip-compressed" />
+                      </intent-filter>
+                      <!-- "Compartilhar" o arquivo com o Visual 3D -->
+                      <intent-filter>
+                          <action android:name="android.intent.action.SEND" />
+                          <category android:name="android.intent.category.DEFAULT" />
+                          <data android:mimeType="application/vnd.sketchup.skp" />
+                          <data android:mimeType="application/octet-stream" />
+                          <data android:mimeType="model/gltf-binary" />
+                          <data android:mimeType="model/gltf+json" />
+                          <data android:mimeType="model/obj" />
+                          <data android:mimeType="model/stl" />
+                          <data android:mimeType="application/sla" />
+                          <data android:mimeType="model/vnd.collada+xml" />
+                          <data android:mimeType="application/vnd.google-earth.kmz" />
+                          <data android:mimeType="model/3mf" />
+                          <data android:mimeType="application/zip" />
+                          <data android:mimeType="application/x-zip-compressed" />
                       </intent-filter>
                   </activity>
               </application>
@@ -192,6 +228,10 @@ jobs:
           import android.content.ActivityNotFoundException;
           import android.content.ContentValues;
           import android.content.Intent;
+          import android.database.Cursor;
+          import android.provider.OpenableColumns;
+          import java.io.InputStream;
+          import org.json.JSONObject;
           import android.graphics.Color;
           import android.net.Uri;
           import android.os.Build;
@@ -228,6 +268,11 @@ jobs:
               private WebView web;
               private ValueCallback<Uri[]> pick;
 
+              /* arquivo recebido de outro app (WhatsApp etc.) */
+              private Uri sharedUri;
+              private String sharedName;
+              private boolean pageReady;
+
               @Override
               protected void onCreate(Bundle state) {
                   super.onCreate(state);
@@ -245,12 +290,31 @@ jobs:
 
                   final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
                           .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+                          // o app busca o arquivo recebido em /incoming/<nome>
+                          .addPathHandler("/incoming/", new WebViewAssetLoader.PathHandler() {
+                              @Override
+                              public WebResourceResponse handle(String path) {
+                                  if (sharedUri == null) return null;
+                                  try {
+                                      InputStream in = getContentResolver().openInputStream(sharedUri);
+                                      return new WebResourceResponse("application/octet-stream", null, in);
+                                  } catch (Exception e) {
+                                      return null;
+                                  }
+                              }
+                          })
                           .build();
 
                   web.setWebViewClient(new WebViewClient() {
                       @Override
                       public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
                           return loader.shouldInterceptRequest(r.getUrl());
+                      }
+
+                      @Override
+                      public void onPageFinished(WebView v, String url) {
+                          pageReady = true;
+                          sendShared();
                       }
 
                       @Override
@@ -287,6 +351,46 @@ jobs:
 
                   if (state != null) web.restoreState(state);
                   else web.loadUrl(HOME);
+                  handleIntent(getIntent());
+              }
+
+              /* o app já estava aberto e recebeu outro arquivo */
+              @Override
+              protected void onNewIntent(Intent i) {
+                  super.onNewIntent(i);
+                  setIntent(i);
+                  handleIntent(i);
+              }
+
+              private void handleIntent(Intent i) {
+                  if (i == null) return;
+                  Uri u = null;
+                  if (Intent.ACTION_VIEW.equals(i.getAction())) u = i.getData();
+                  else if (Intent.ACTION_SEND.equals(i.getAction())) u = i.getParcelableExtra(Intent.EXTRA_STREAM);
+                  if (u == null) return;
+                  sharedUri = u;
+                  sharedName = nameOf(u);
+                  sendShared();
+              }
+
+              private String nameOf(Uri u) {
+                  String n = null;
+                  try (Cursor c = getContentResolver().query(u, new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+                      if (c != null && c.moveToFirst()) n = c.getString(0);
+                  } catch (Exception ignored) { }
+                  if (n == null) n = u.getLastPathSegment();
+                  if (n == null || n.isEmpty()) n = "modelo";
+                  n = n.replace('/', '_');
+                  if (!n.contains(".")) n = n + ".skp";   // WhatsApp às vezes manda sem extensão
+                  return n;
+              }
+
+              /* entrega o nome ao app; o app busca o conteúdo em /incoming/ */
+              private void sendShared() {
+                  if (!pageReady || sharedName == null) return;
+                  String q = JSONObject.quote(sharedName);
+                  web.evaluateJavascript("window.__v3dShared=" + q + ";window.v3dOpenShared&&window.v3dOpenShared(" + q + ")", null);
+                  sharedName = null;
               }
 
               @Override
