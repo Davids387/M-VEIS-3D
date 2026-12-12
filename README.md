@@ -88,6 +88,32 @@ Envie para o repositório um destes arquivos e o app já abre com ele:
 
 Funciona depois da primeira vez. O `sw.js` guarda o app e as bibliotecas 3D no aparelho. Sem internet só não dá para carregar arquivos novos da nuvem.
 
+---
+
+## APK de verdade (app instalado, sem depender do site)
+
+A pasta `android/` é um projeto Android com o app **dentro do APK**: o `index.html`, os ícones e a biblioteca 3D vão juntos, então ele abre sem internet desde a primeira vez. A internet só é usada para abrir arquivos **.skp** e carregar as fontes.
+
+A automação `.github/workflows/apk.yml` gera o **Visual3D.apk** sozinha sempre que o `index.html`, os ícones ou a pasta `android/` mudam, e publica em **Releases**.
+
+### Configurar uma vez
+
+1. **Guarde a chave do app nos Secrets.** No repositório, vá em **Settings → Secrets and variables → Actions → New repository secret** e crie dois:
+   - `ANDROID_KEYSTORE_BASE64`: cole todo o conteúdo do arquivo `ANDROID_KEYSTORE_BASE64.txt`.
+   - `ANDROID_KEYSTORE_PASSWORD`: cole o conteúdo do arquivo `ANDROID_KEYSTORE_PASSWORD.txt`.
+
+   Sem esses dois Secrets a automação ainda funciona, mas gera um APK de teste que não instala por cima da versão anterior.
+
+2. **Rode a automação.** Vá em **Actions → Gerar APK → Run workflow**. Leva de 3 a 6 minutos.
+
+### Baixar e instalar
+
+Abra no celular: **https://github.com/Davids387/davids387.github.io/releases/latest**, baixe o **Visual3D.apk** e toque nele. O Android pede para permitir **fontes desconhecidas**: permita só para esse app.
+
+Nas próximas versões, baixe o APK novo do mesmo link e instale por cima. Os dados do app continuam.
+
+> ⚠️ A chave (`visual3d.keystore`) e a senha **nunca** vão para o repositório, que é público. Guarde uma cópia no seu Drive. Sem ela não dá para instalar atualizações por cima, só desinstalando e instalando de novo.
+
 ## Arquivos
 
 | Arquivo | Para que serve |
@@ -97,3 +123,6 @@ Funciona depois da primeira vez. O `sw.js` guarda o app e as bibliotecas 3D no a
 | `sw.js` | Guarda o app no aparelho para abrir sem internet |
 | `icons/` | Ícone do cubo em 192 e 512 px, e a versão para o formato do ícone do Android |
 | `.nojekyll` | Faz o GitHub Pages publicar a pasta `.well-known` |
+| `android/` | Projeto Android com o app dentro do APK |
+| `.github/workflows/apk.yml` | Gera o APK sozinho e publica em Releases |
+| `.gitignore` | Impede que a chave do app suba para o GitHub |

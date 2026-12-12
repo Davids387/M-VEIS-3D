@@ -193,14 +193,43 @@ padding:calc(env(safe-area-inset-top) + 22px) 20px calc(env(safe-area-inset-bott
 .onb p{margin:10px 0 0;color:var(--g500);font-size:15px;text-align:center}
 .onb .start{width:100%;max-width:420px;min-height:56px;margin-top:34px;border:0;border-radius:var(--r3);background:var(--primary);color:var(--on-primary);font:600 16px var(--font);box-shadow:var(--e2);transition:transform .15s,background .15s}
 .onb .start:hover{background:var(--primary-h)}.onb .start:active{background:var(--primary-a);transform:scale(.98)}
+.hback{position:absolute;top:calc(env(safe-area-inset-top) + 14px);left:max(14px,env(safe-area-inset-left));z-index:2}
 .hstyle{position:absolute;top:calc(env(safe-area-inset-top) + 14px);right:max(14px,env(safe-area-inset-right));z-index:2}
 .styles{display:grid;gap:10px}
 .sty{display:flex;align-items:center;gap:14px;min-height:60px;padding:8px 14px 8px 8px;border-radius:var(--r3);border:1px solid var(--g300);background:var(--surface);text-align:left;font-weight:600;font-size:15px}
 .sty i{width:44px;height:44px;border-radius:var(--r2);flex:none;display:grid;place-items:center;font:700 15px var(--font);font-style:normal}
 .sty small{display:block;font-weight:400;font-size:12px;color:var(--g500)}
 .sty[aria-pressed=true]{border-color:var(--primary);box-shadow:0 0 0 2px var(--primary)}
-@media(prefers-reduced-motion:reduce){.onb,.home,.c3,.c3 .ph,.c3 .no,.c3info,.c3inf,.hbg,.sheet,#veil,#toast,@media(max-width:380px){.tool{font-size:11px}.tools{gap:0;padding-inline:4px}}
+@media(prefers-reduced-motion:reduce){.onb,.home,.c3,.c3 .ph,.c3 .no,.c3info,.c3inf,.hbg,.sheet,#veil,#toast,.dots button i{transition:none;animation:none}}
+@media(max-width:380px){.tool{font-size:11px}.tools{gap:0;padding-inline:4px}}
 body,.home,.onb,.dock,#card,.sheet{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,select{-webkit-user-select:text;user-select:text}img,svg,canvas{-webkit-user-drag:none;user-drag:none}.c3 img{pointer-events:none}
+
+/* modo print: moldura com a área, orientação e proporção */
+body.prt .top,body.prt .zoom,body.prt .dock,body.prt #card,body.prt #expBar,body.prt #movBar{opacity:0;pointer-events:none;transition:opacity .2s}
+#prtUI{position:fixed;inset:0;z-index:6;pointer-events:none;display:none}
+body.prt #prtUI{display:block}
+#prtFrame{position:absolute;outline:1.5px solid var(--g900);box-shadow:0 0 0 100vmax rgb(43 40 38/.42);transition:left .3s,top .3s,width .3s,height .3s}
+#prtFrame i{position:absolute;width:18px;height:18px;border:3px solid var(--surface)}
+#prtFrame i:nth-child(1){left:-3px;top:-3px;border-right:0;border-bottom:0}#prtFrame i:nth-child(2){right:-3px;top:-3px;border-left:0;border-bottom:0}
+#prtFrame i:nth-child(3){left:-3px;bottom:-3px;border-right:0;border-top:0}#prtFrame i:nth-child(4){right:-3px;bottom:-3px;border-left:0;border-top:0}
+#prtTag{position:absolute;left:8px;top:8px;display:flex;align-items:center;gap:6px;padding:5px 9px;border-radius:var(--rf);background:var(--g900);color:var(--surface);font:600 12px/1 var(--font);font-variant-numeric:tabular-nums}
+#prtTag svg{width:14px;height:14px}
+#prtRes{position:absolute;right:8px;bottom:8px;padding:4px 8px;border-radius:var(--rf);background:rgb(251 250 246/.9);color:var(--g700);font:600 11px/1 var(--font);font-variant-numeric:tabular-nums}
+#prtBar{position:absolute;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;pointer-events:auto;
+padding:10px;border-radius:var(--r4);border:1px solid var(--g300);background:var(--surface);box-shadow:var(--e3);display:flex;flex-direction:column;gap:8px}
+#prtBar .lab{font:600 11px var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--g500)}
+#prtOri{display:flex;gap:3px;padding:3px;background:var(--g100);border-radius:var(--r2)}
+#prtOri button{flex:1;min-height:36px;border:0;border-radius:var(--r1);background:none;font:600 13px var(--font);color:var(--g700);display:flex;align-items:center;justify-content:center;gap:6px}
+#prtOri button svg{width:16px;height:16px}
+#prtOri button[aria-checked=true]{background:var(--surface);color:var(--g900);box-shadow:0 1px 2px rgb(0 0 0/.12)}
+#prtRat{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}#prtRat::-webkit-scrollbar{display:none}
+#prtRat button{flex:1 0 auto;min-width:52px;min-height:40px;padding:0 10px;border:1px solid var(--g300);border-radius:var(--r2);background:var(--surface);font:600 13px var(--font);color:var(--g900);font-variant-numeric:tabular-nums;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+#prtRat button b{display:block;border:1.5px solid currentColor;border-radius:1px}
+#prtRat button[aria-checked=true]{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+#prtViews{padding:0;margin:0 -2px}#prtViews .chip{min-height:38px}
+#prtBar .row{display:flex;gap:6px}#prtBar .row .btn{flex:1;min-height:44px}
+#prtFlash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:7;transition:opacity .35s}#prtFlash.on{opacity:.85;transition:none}
+@media(prefers-reduced-motion:reduce){#prtFrame{transition:none}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -222,12 +251,29 @@ body,.home,.onb,.dock,#card,.sheet{-webkit-user-select:none;user-select:none;-we
     <button class="fab" id="zin" aria-label="Aproximar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
     <button class="fab" id="zout" aria-label="Afastar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
     <button class="fab" id="fit" aria-label="Enquadrar móvel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+    <button class="fab" id="prt" aria-label="Tirar print"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="12.5" r="3.5"/></svg></button>
   </div>
   <div id="toast"></div>
   <div id="card"></div>
   <div id="expBar"><span>Explodir</span><input type="range" id="expR" min="0" max="100" value="60" aria-label="Quanto explodir o móvel"><b id="expV" class="num">60%</b></div>
   <div id="movBar" role="group" aria-label="Portas e gavetas"><div id="movSrc" role="radiogroup" aria-label="Como definir as portas"><button role="radio" data-s="auto" aria-checked="true">Automático</button><button role="radio" data-s="man" aria-checked="false">Manual</button></div><div class="row" id="movAct"><button class="btn" id="mAll">Abrir tudo</button><button class="btn" id="mFec">Fechar</button><button class="btn" id="mRem" aria-pressed="false">Tirar portas</button></div></div>
 </main>
+<div id="prtUI" aria-hidden="true">
+  <div id="prtFrame"><i></i><i></i><i></i><i></i><span id="prtTag"></span><span id="prtRes"></span></div>
+  <div id="prtBar" role="dialog" aria-label="Modo print">
+    <span class="lab">Vista</span>
+    <div class="views" id="prtViews" role="group" aria-label="Vista do print"></div>
+    <span class="lab">Orientação</span>
+    <div id="prtOri" role="radiogroup" aria-label="Orientação do print">
+      <button role="radio" data-o="v" aria-checked="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="3" width="10" height="18" rx="1.5"/></svg>Retrato</button>
+      <button role="radio" data-o="h" aria-checked="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="10" rx="1.5"/></svg>Paisagem</button>
+    </div>
+    <span class="lab">Proporção</span>
+    <div id="prtRat" role="radiogroup" aria-label="Proporção do print"></div>
+    <div class="row"><button class="btn" id="prtX">Cancelar</button><button class="btn pri" id="prtGo">Tirar print</button></div>
+  </div>
+</div>
+<div id="prtFlash"></div>
 <nav class="dock">
   <div class="views" id="views"></div>
   <div class="tools">
@@ -251,6 +297,7 @@ body,.home,.onb,.dock,#card,.sheet{-webkit-user-select:none;user-select:none;-we
 <section class="home on" id="home" aria-label="Projetos">
   <div class="hbgs" id="hbgs" aria-hidden="true"></div>
   <canvas class="bgw" aria-hidden="true"></canvas>
+  <button class="back hback" id="hBack" aria-label="Voltar à tela de boas-vindas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
   <div class="hwrap">
     <h1 class="htitle">Visual 3D</h1>
     <div class="car" id="car" role="group" aria-roledescription="carrossel" aria-label="Projetos"></div>
@@ -337,7 +384,10 @@ body,.home,.onb,.dock,#card,.sheet{-webkit-user-select:none;user-select:none;-we
  new ResizeObserver(()=>{build();if(still)draw(0)}).observe(cv);
  /* toque ou clique: uma onda sai do ponto tocado e atravessa a esfera, acendendo os risquinhos em carvalho */
  cv.addEventListener('pointerdown',e=>{if(still)return;const r=cv.getBoundingClientRect();waves.push({x:e.clientX-r.left,y:e.clientY-r.top,t0:performance.now()});if(waves.length>4)waves.shift()});build();requestAnimationFrame(draw);
- document.getElementById('onbGo').onclick=()=>{onb.classList.add('off');setTimeout(()=>{run=false;onb.hidden=true},520)};
+ let offT;document.getElementById('onbGo').onclick=()=>{onb.classList.add('off');clearTimeout(offT);offT=setTimeout(()=>{run=false;onb.hidden=true},520)};
+ document.getElementById('hBack').onclick=()=>{clearTimeout(offT);const wasRun=run;onb.hidden=false;run=true;waves=[];lastT=0;
+   requestAnimationFrame(()=>requestAnimationFrame(()=>onb.classList.remove('off')));
+   if(still)requestAnimationFrame(()=>{build();draw(0)});else if(!wasRun)requestAnimationFrame(draw)};
 }
 </script>
 <script>setTimeout(()=>{if(!window.__ok){const l=document.getElementById('load');if(l)l.textContent='Não consegui carregar o motor 3D. Confira a conexão e recarregue a página.'}},15000)</script>
@@ -726,6 +776,8 @@ function buildPieces(){const map=new Map();
 
 /* interface */
 $('#views').innerHTML=Object.entries(VIEWS).map(([k,v])=>`<button class="chip" data-v="${k}">${v.t}</button>`).join('');
+$('#prtViews').innerHTML=$('#views').innerHTML;
+$('#prtViews').onclick=e=>{const b=e.target.closest('.chip');if(b){setView(b.dataset.v);b.scrollIntoView({inline:'nearest',block:'nearest',behavior:reduce?'auto':'smooth'})}};
 $('#views').onclick=e=>{const b=e.target.closest('.chip');if(b){setView(b.dataset.v);b.scrollIntoView({inline:'nearest',block:'nearest',behavior:reduce?'auto':'smooth'})}};
 function setMode(m){if(m==='mov'&&S.exp)setExp(false);S.mode=m;$('#tMed').classList.toggle('on',m==='med');$('#tMov').classList.toggle('on',m==='mov');$('#movBar').classList.toggle('on',m==='mov');stage.classList.toggle('exp',!!S.exp||m==='mov');stage.classList.toggle('mov',m==='mov');if(m!=='mov'&&MED)endEdit();
   if(m==='med'){select(null);medCard();toast('Modo medir: toque em dois pontos')}else if(m==='mov'){select(null);hideHover()}else{S.pend=null;dropLabels('pend');hideCard();hideHover()}}
@@ -889,6 +941,58 @@ window.__restyle=()=>{const c=col('--cota');rubber.material.color.copy(c);snapHL
 /* tamanho e laço */
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);pc.aspect=w/h;const off=Math.min(90,h*.12);pc.setViewOffset(w,h+off,0,off,w,h);oc.setViewOffset(w,h+off,0,off,w,h);pc.updateProjectionMatrix();frameOrtho()}
 new ResizeObserver(resize).observe(stage);resize();
+
+/* modo print: mostra a área exata do print (moldura), a orientação e a proporção; captura em alta resolução */
+const PRAT=[['1:1',1,1],['4:5',4,5],['3:4',3,4],['2:3',2,3],['9:16',9,16],['A4',210,297]],PLONG=3000;
+let PR={o:'v',r:'4:5'},DL=null;try{window.claude?.use?.('downloads').then(d=>DL=d).catch(()=>{})}catch(e){}try{Object.assign(PR,JSON.parse(localStorage.getItem('vm-print')||'{}'))}catch(e){}
+const prtSize=()=>{const r=PRAT.find(x=>x[0]===PR.r)||PRAT[1];let w=r[1],h=r[2];if(PR.o==='h'&&w!==h)[w,h]=[h,w];return{w,h,lab:r[0]==='A4'||w===h?r[0]:`${w}:${h}`}};
+function prtRect(){const W=innerWidth,H=innerHeight,bar=$('#prtBar').getBoundingClientRect(),m=16,top=m+(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat'))||0),
+  aw=W-m*2,ah=Math.max(80,bar.top-m-top),{w,h}=prtSize(),k=Math.min(aw/w,ah/h),fw=w*k,fh=h*k;return{x:(W-fw)/2,y:top+(ah-fh)/2,w:fw,h:fh}}
+function prtOut(){const{w,h}=prtSize(),k=PLONG/Math.max(w,h);return{W:Math.round(w*k),H:Math.round(h*k)}}
+function prtDraw(){const f=$('#prtFrame'),r=prtRect(),{lab}=prtSize(),o=prtOut();
+  Object.assign(f.style,{left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px'});
+  const sq=prtSize().w===prtSize().h;
+  $('#prtTag').innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">${sq?'<rect x="5" y="5" width="14" height="14" rx="1.5"/>':PR.o==='v'?'<rect x="7" y="3" width="10" height="18" rx="1.5"/>':'<rect x="3" y="7" width="18" height="10" rx="1.5"/>'}</svg>${sq?'Quadrado':PR.o==='v'?'Retrato':'Paisagem'} · ${lab}`;
+  $('#prtRes').textContent=`${o.W} × ${o.H} px`;
+  document.querySelectorAll('#prtOri button').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.o===PR.o)));
+  $('#prtRat').innerHTML=PRAT.map(([n,a,b])=>{let w=a,h=b;if(PR.o==='h'&&a!==b)[w,h]=[b,a];const t=n==='A4'||a===b?n:`${w}:${h}`,s=14/Math.max(w,h);
+    return `<button role="radio" data-r="${n}" aria-checked="${n===PR.r}"><b style="width:${Math.round(w*s)}px;height:${Math.round(h*s)}px"></b>${t}</button>`}).join('')}
+function prtMode(on){document.body.classList.toggle('prt',on);$('#prtUI').setAttribute('aria-hidden',String(!on));if(on){closeSheets();select(null);requestAnimationFrame(prtDraw)}}
+$('#prt').onclick=()=>{prtMode(true);toast('Ajuste o móvel dentro da moldura',2200,'info')};
+$('#prtX').onclick=()=>prtMode(false);
+$('#prtOri').onclick=e=>{const b=e.target.closest('button');if(!b)return;PR.o=b.dataset.o;try{localStorage.setItem('vm-print',JSON.stringify(PR))}catch(_){}prtDraw()};
+$('#prtRat').onclick=e=>{const b=e.target.closest('button');if(!b)return;PR.r=b.dataset.r;try{localStorage.setItem('vm-print',JSON.stringify(PR))}catch(_){}prtDraw()};
+addEventListener('resize',()=>{if(document.body.classList.contains('prt'))prtDraw()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('prt'))prtMode(false)});
+function rr(x,X,Y,W,H,R){x.beginPath();x.moveTo(X+R,Y);x.arcTo(X+W,Y,X+W,Y+H,R);x.arcTo(X+W,Y+H,X,Y+H,R);x.arcTo(X,Y+H,X,Y,R);x.arcTo(X,Y,X+W,Y,R);x.closePath()}
+async function prtShot(){const r=prtRect(),sr=stage.getBoundingClientRect(),o=prtOut();
+  /* área da moldura dentro da cena (coordenadas do palco) */
+  const fx=r.x-sr.left,fy=r.y-sr.top,sw=stage.clientWidth,sh=stage.clientHeight,off=Math.min(90,sh*.12);
+  const pr=renderer.getPixelRatio();let url;
+  try{renderer.setPixelRatio(1);renderer.setSize(o.W,o.H,false);
+    for(const c of[pc,oc]){c.setViewOffset(sw,sh+off,fx,off+fy,r.w,r.h);c.updateProjectionMatrix()}
+    renderer.render(scene,cam);url=renderer.domElement.toDataURL('image/png')}
+  finally{renderer.setPixelRatio(pr);resize();for(const c of[pc,oc])c.updateProjectionMatrix()}
+  const img=new Image();await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=url});
+  const cv=document.createElement('canvas');cv.width=o.W;cv.height=o.H;const x=cv.getContext('2d'),k=o.W/r.w;
+  x.fillStyle=getComputedStyle(document.body).backgroundColor||'#f6f4ef';x.fillRect(0,0,o.W,o.H);x.drawImage(img,0,0);
+  /* cotas e medidas por cima, na mesma posição da tela */
+  for(const L of labels){if(L.el.style.display==='none')continue;const b=L.el.getBoundingClientRect();if(!b.width)continue;
+    const cx=(b.left+b.width/2-r.x)*k,cy=(b.top+b.height/2-r.y)*k;if(cx<0||cy<0||cx>o.W||cy>o.H)continue;
+    const cs=getComputedStyle(L.el),bw=b.width*k,bh=b.height*k;x.fillStyle=cs.backgroundColor;rr(x,cx-bw/2,cy-bh/2,bw,bh,4*k);x.fill();
+    x.fillStyle=cs.color;x.font=`600 ${parseFloat(cs.fontSize)*k}px ${cs.fontFamily}`;x.textAlign='center';x.textBaseline='middle';x.fillText(L.el.textContent,cx,cy+.5*k)}
+  return{cv,o}}
+$('#prtGo').onclick=async()=>{const go=$('#prtGo');if(go.disabled)return;go.disabled=true;
+  try{const{cv,o}=await prtShot();const fl=$('#prtFlash');fl.classList.add('on');requestAnimationFrame(()=>requestAnimationFrame(()=>fl.classList.remove('on')));
+    const nome=(($('#nome').textContent||'movel').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'').toLowerCase()||'movel')+'-'+prtSize().lab.replace(':','x')+'.png';
+    const data=cv.toDataURL('image/png');
+    if(window.Visual3DApp&&Visual3DApp.savePng){Visual3DApp.savePng(data.split(',')[1],nome);toast('Print salvo em Imagens › Visual 3D',2800,'ok')}
+    else if(DL){const blob=await new Promise(ok=>cv.toBlob(ok,'image/png'));try{await DL.save({filename:nome,data:blob});toast(`Print salvo · ${o.W} × ${o.H} px`,2600,'ok')}catch(e){if(e?.code!=='declined')toast('Não deu para salvar o print aqui',2800,'warn')}}
+    else{const blob=await new Promise(ok=>cv.toBlob(ok,'image/png')),file=new File([blob],nome,{type:'image/png'});
+      if(navigator.canShare&&navigator.canShare({files:[file]})&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({files:[file],title:nome})}catch(e){if(e.name!=='AbortError')throw e}}
+      else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast(`Print salvo · ${o.W} × ${o.H} px`,2600,'ok')}}}
+  catch(e){console.error(e);toast('Não consegui tirar o print. Tente de novo.',2800,'err')}
+  finally{go.disabled=false}};
 renderer.setAnimationLoop(now=>{stepExplode();stepTween(now);if(!S.tw)controls.update();renderer.render(scene,cam);updateLabels()});
 
 /* tela inicial: projetos */

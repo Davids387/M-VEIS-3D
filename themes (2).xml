@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="offwhite">#F6F4EF</color>
+    <color name="grafite">#2B2826</color>
+    <style name="App" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/offwhite</item>
+        <item name="android:statusBarColor">@color/offwhite</item>
+        <item name="android:navigationBarColor">@color/offwhite</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:colorAccent">@color/grafite</item>
+    </style>
+</resources>

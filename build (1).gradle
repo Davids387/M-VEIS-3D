@@ -1,0 +1,52 @@
+plugins {
+    id 'com.android.application'
+}
+
+// número da versão vem da automação do GitHub (cada execução soma 1)
+def vc = (System.getenv('VERSION_CODE') ?: '1').toInteger()
+def ks = System.getenv('KS_PATH')
+
+android {
+    namespace 'io.github.davids387.visual3d'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'io.github.davids387.visual3d'
+        minSdk 24
+        targetSdk 34
+        versionCode vc
+        versionName "1.${vc}"
+    }
+
+    signingConfigs {
+        release {
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('KS_PASS')
+                keyAlias 'visual3d'
+                keyPassword System.getenv('KS_PASS')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (ks) signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    // não comprimir os arquivos do app (o WebView lê mais rápido)
+    androidResources {
+        noCompress += ['html', 'js', 'mjs', 'json', 'png', 'svg', 'webmanifest']
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.11.0'
+}
